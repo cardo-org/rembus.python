@@ -234,14 +234,20 @@ def save_twin(twin):
     sync_twin(db, name, tid, "mark", current_df)
 
 
-def get_ssl_context():
-    """Create an SSL context for secure connections."""
+def get_ssl_context(client_cert=None, client_key=None):
+    """Create an SSL context for secure connections.
+
+    If `client_cert` is provided, it is loaded (with the optional
+    `client_key`) to authenticate the client via mutual TLS.
+    """
     ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ca_crt = os.getenv("HTTP_CA_BUNDLE") or rs.rembus_ca()
     if os.path.isfile(ca_crt):
         ssl_context.load_verify_locations(ca_crt)
     else:
         logger.warning("CA file not found: %s", ca_crt)
+    if client_cert:
+        ssl_context.load_cert_chain(client_cert, keyfile=client_key)
     return ssl_context
 
 
@@ -2243,7 +2249,12 @@ class MqttTwin(Twin):
 
         ssl_context = False
         if self.uid.protocol == "mqtts":
-            ssl_context = get_ssl_context()
+            # Mutual TLS: REMBUS_MQTT_CLIENT_CERT (chain PEM) and
+            # REMBUS_MQTT_CLIENT_KEY (optional if the key is in the cert).
+            ssl_context = get_ssl_context(
+                client_cert=os.getenv("REMBUS_MQTT_CLIENT_CERT"),
+                client_key=os.getenv("REMBUS_MQTT_CLIENT_KEY"),
+            )
 
         await client.connect(
             self.uid.hostname, self.uid.port or 1883, ssl=ssl_context

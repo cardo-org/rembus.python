@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.7] 2026-12-10
+
+### Added
+
+- Mutual TLS for `mqtts` connections: `MqttTwin` loads the client certificate
+  chain from `REMBUS_MQTT_CLIENT_CERT` and the optional key from
+  `REMBUS_MQTT_CLIENT_KEY` (`get_ssl_context` accepts `client_cert` and
+  `client_key`).
+
 ## [0.9.6] 2026-11-20
 
 ### Changed
