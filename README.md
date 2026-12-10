@@ -347,3 +347,22 @@ To authenticate the client with a certificate (mutual TLS) set:
 export REMBUS_MQTT_CLIENT_CERT=/etc/rembus/client.crt
 export REMBUS_MQTT_CLIENT_KEY=/etc/rembus/client.key
 ```
+
+## WSS with mutual TLS
+
+Clients connecting to a `wss://` broker can authenticate with a certificate:
+
+* `REMBUS_CLIENT_CERT`: path to the client certificate in PEM format (full
+  chain, leaf first).
+* `REMBUS_CLIENT_KEY`: path to the client private key. Optional if the key is
+  contained in the certificate file.
+
+The broker certificate is verified with `HTTP_CA_BUNDLE` or the CA in
+`<REMBUS_DIR>/ca`.
+
+A secure broker requires and verifies client certificates when
+`REMBUS_CLIENT_CA` points to the CA file that signed them:
+
+```shell
+export REMBUS_CLIENT_CA=/etc/rembus/client-ca.crt
+```
