@@ -1994,7 +1994,10 @@ class WsTwin(Twin):
         for endpoint in [self.uid, *self.failovers]:
             ssl_context = None
             if endpoint.protocol == "wss":
-                ssl_context = get_ssl_context()
+                ssl_context = get_ssl_context(
+                    client_cert=os.getenv("REMBUS_CLIENT_CERT"),
+                    client_key=os.getenv("REMBUS_CLIENT_KEY"),
+                )
             try:
                 self.socket = await websockets.connect(
                     endpoint.netlink,

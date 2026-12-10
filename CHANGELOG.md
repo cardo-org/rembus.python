@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.8] 2026-12-10
+
+### Added
+
+- Mutual TLS for `wss` connections: clients load the client certificate
+  chain from `REMBUS_CLIENT_CERT` and the optional key from
+  `REMBUS_CLIENT_KEY`. A secure server requires and verifies client
+  certificates when `REMBUS_CLIENT_CA` points to the signing CA file.
+
 ## [0.9.7] 2026-12-10
 
 ### Added

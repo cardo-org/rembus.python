@@ -21,7 +21,7 @@ Rembus is a Pub/Sub and RPC middleware.
 
 * MQTT integration.
 
-* WebSocket transport.
+* WebSocket transport, with TLS (`wss`) and optional mutual TLS.
 
 See [Rembus.jl](https://cardo-org.github.io/Rembus.python/stable/) broker
 for a full fledged broker that supports WebSocket, ZMQ and plain tcp protocols
@@ -311,4 +311,39 @@ import rembus as rb
 
 handle = rb.node("myclient")
 result = handle.rpc('add', 1, 2)
+```
+
+## WSS with mutual TLS
+
+`wss://` clients present a certificate when these variables are set:
+
+* `REMBUS_CLIENT_CERT`: path to the client certificate in PEM format
+  (full chain, leaf first, if issued by an intermediate CA).
+* `REMBUS_CLIENT_KEY`: path to the client private key. Optional if the
+  key is contained in the certificate file.
+
+A secure server (`secure=True`) requires and verifies client certificates
+when `REMBUS_CLIENT_CA` points to the PEM file of the CA that signed them.
+
+```shell
+export REMBUS_CLIENT_CERT=/etc/rembus/client.crt
+export REMBUS_CLIENT_KEY=/etc/rembus/client.key
+```
+
+## MQTTS with mutual TLS
+
+Connect to an MQTT broker over TLS with `mqtts://` URLs. The broker
+certificate is verified with the CA in `HTTP_CA_BUNDLE` or, if unset, the
+single file in `<REMBUS_DIR>/ca`.
+
+To authenticate the client with a certificate (mutual TLS) set:
+
+* `REMBUS_MQTT_CLIENT_CERT`: path to the client certificate in PEM format
+  (full chain, leaf first, if issued by an intermediate CA).
+* `REMBUS_MQTT_CLIENT_KEY`: path to the client private key. Optional if the
+  key is contained in the certificate file.
+
+```shell
+export REMBUS_MQTT_CLIENT_CERT=/etc/rembus/client.crt
+export REMBUS_MQTT_CLIENT_KEY=/etc/rembus/client.key
 ```

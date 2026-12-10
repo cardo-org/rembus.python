@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import subprocess
 import ssl
 import pytest
 import rembus
@@ -92,3 +93,43 @@ def test_wss_ca_notfound():
 
     server.close()
     os.environ.pop("HTTP_CA_BUNDLE")
+
+
+def _client_cert(tmp_path):
+    cfg = os.path.join("tests", "cfg")
+    key = str(tmp_path / "client.key")
+    csr = str(tmp_path / "client.csr")
+    crt = str(tmp_path / "client.crt")
+    subprocess.run(
+        ["openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes",
+         "-keyout", key, "-out", csr, "-subj", "/CN=client"],
+        check=True, capture_output=True,
+    )
+    subprocess.run(
+        ["openssl", "x509", "-req", "-in", csr,
+         "-CA", os.path.join(cfg, "rembus-ca.crt"),
+         "-CAkey", os.path.join(cfg, "rembus-ca.key"),
+         "-CAcreateserial", "-out", crt, "-days", "1"],
+        check=True, capture_output=True,
+    )
+    return crt, key
+
+
+def test_wss_mutual_tls(tmp_path, monkeypatch):
+    """Server requires a client certificate; only a client with one connects."""
+    config_secure()
+    crt, key = _client_cert(tmp_path)
+    monkeypatch.setenv(
+        "REMBUS_CLIENT_CA", os.path.join("tests", "cfg", "rembus-ca.crt")
+    )
+    server = rembus.node(port=8900, secure=True)
+
+    with pytest.raises(Exception):
+        rembus.node("wss://127.0.0.1:8900/nocert")
+
+    monkeypatch.setenv("REMBUS_CLIENT_CERT", crt)
+    monkeypatch.setenv("REMBUS_CLIENT_KEY", key)
+    rb = rembus.node("wss://127.0.0.1:8900/withcert")
+    rb.close()
+
+    server.close()

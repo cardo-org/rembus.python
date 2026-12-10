@@ -1117,6 +1117,12 @@ class Router(Supervised):
 
             ssl_context.load_cert_chain(cert_path, keyfile=key_path)
 
+            # Mutual TLS: require client certificates signed by this CA.
+            client_ca = os.getenv("REMBUS_CLIENT_CA")
+            if client_ca:
+                ssl_context.load_verify_locations(client_ca)
+                ssl_context.verify_mode = ssl.CERT_REQUIRED
+
         async with serve(
             self._client_receiver,
             "0.0.0.0",
